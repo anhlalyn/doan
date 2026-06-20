@@ -1,0 +1,92 @@
+{% extends "dashboard_base.html" %}
+{% set active_page = 'plans' %}
+{% block title %}Gói đăng ký - Smart Parking BDU{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-xl-5">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="m-0 fw-bold text-primary"><i class="fas fa-layer-group me-2"></i>CÁC GÓI ĐÃ TẠO</h6>
+            </div>
+            <div id="plan-list" class="list-group list-group-flush sidebar-panel"></div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="m-0 fw-bold text-primary"><i class="fas fa-plus-circle me-2"></i>TẠO GÓI ĐĂNG KÝ</h6>
+            </div>
+            <div class="card-body">
+                <form id="plan-form" class="row g-3">
+                    <input id="plan-id" type="hidden">
+                    <div class="col-12">
+                        <label class="form-label">Tên gói</label>
+                        <input id="plan-name" class="form-control" placeholder="Ví dụ: Gói 3 tháng" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Số tháng</label>
+                        <input id="plan-months" type="number" min="1" class="form-control" placeholder="3" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Giá tiền</label>
+                        <input id="plan-price" type="number" min="0" class="form-control" placeholder="300000">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Mô tả</label>
+                        <textarea id="plan-description" class="form-control" rows="2" placeholder="Ưu đãi / ghi chú"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check form-switch mb-3">
+                            <input id="plan-active" class="form-check-input" type="checkbox" checked>
+                            <label class="form-check-label" for="plan-active">Gói đang mở</label>
+                        </div>
+                        <button id="plan-submit" class="btn btn-primary w-100" type="submit">Tạo gói mới</button>
+                        <button id="plan-cancel-edit" class="btn btn-light w-100 mt-2 d-none" type="button">Hủy sửa</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-7">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="m-0 fw-bold text-warning"><i class="fas fa-user-plus me-2"></i>ĐĂNG KÝ GÓI GIÚP KHÁCH</h6>
+            </div>
+            <div class="card-body">
+                <form id="customer-subscription-form" class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Họ tên khách hàng</label>
+                        <input id="customer-name" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Số điện thoại</label>
+                        <input id="customer-phone" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Biển số xe</label>
+                        <input id="customer-plate" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Tên chủ xe</label>
+                        <input id="customer-owner" class="form-control" placeholder="Mặc định theo họ tên khách">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Mật khẩu tài khoản app</label>
+                        <input id="customer-password" class="form-control" placeholder="Bỏ trống để tự sinh">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Chọn gói</label>
+                        <select id="plan-select" class="form-select" required>
+                            <option value="">Đang tải danh sách gói...</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-warning w-100" type="submit">Đăng ký cho khách hàng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

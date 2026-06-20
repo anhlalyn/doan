@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Parking BDU{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        .navbar-logo { height: 44px; border-radius: 5px; margin-right: 14px; }
+        .fw-black { font-weight: 900; }
+        .img-preview { width: 100px; height: 60px; object-fit: cover; border-radius: 8px; cursor: pointer; }
+        .sidebar-panel { max-height: 520px; overflow: auto; }
+        .mobile-sticky-actions { position: sticky; bottom: 0; background: #fff; padding-top: 12px; }
+        .account-vehicle-row { background: #f8fafc; }
+        .plan-summary-item { border-left: 4px solid #0d6efd; }
+        .page-nav .nav-link { color: #334155; font-weight: 700; white-space: nowrap; }
+        .page-nav .nav-link.active { color: #0d6efd; background: #e7f1ff; }
+        @media (max-width: 768px) {
+            .container-fluid { padding-left: 12px !important; padding-right: 12px !important; }
+            .navbar-brand { font-size: 1rem !important; }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-primary shadow-sm py-2">
+        <div class="container-fluid px-4">
+            <div class="d-flex align-items-center">
+                <img src="{{ url_for('static', filename='image/logo.png') }}" alt="Logo" class="navbar-logo">
+                <span class="navbar-brand fw-bold fs-4 m-0">SMART PARKING BDU</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span id="lot-status" class="badge bg-success">Còn chỗ</span>
+                <span id="ai-status" class="badge rounded-pill bg-warning text-dark px-3 py-2">HỆ THỐNG KHỞI ĐỘNG...</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="bg-white border-bottom mb-4">
+        <div class="container-fluid px-4">
+            <ul class="nav nav-pills gap-2 py-3 page-nav flex-nowrap overflow-auto">
+                <li class="nav-item"><a class="nav-link {{ 'active' if active_page == 'overview' else '' }}" href="/dashboard"><i class="fas fa-chart-line me-1"></i>Tổng quan</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if active_page == 'logs' else '' }}" href="/dashboard/logs"><i class="fas fa-clipboard-list me-1"></i>Nhật ký</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if active_page == 'accounts' else '' }}" href="/dashboard/accounts"><i class="fas fa-users me-1"></i>Tài khoản</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if active_page == 'plans' else '' }}" href="/dashboard/plans"><i class="fas fa-layer-group me-1"></i>Gói đăng ký</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if active_page == 'settings' else '' }}" href="/dashboard/settings"><i class="fas fa-sliders me-1"></i>Cấu hình</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <main class="container-fluid px-4 pb-5">
+        <div id="action-alert" class="alert d-none mb-4" role="alert"></div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary-subtle text-primary rounded-circle p-3 me-3"><i class="fas fa-id-card-clip fa-2x"></i></div>
+                        <div><p class="text-muted mb-0 small fw-bold">XE ĐĂNG KÝ GÓI</p><h3 id="count-registered" class="mb-0 fw-black text-primary">0</h3></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-success-subtle text-success rounded-circle p-3 me-3"><i class="fas fa-car-side fa-2x"></i></div>
+                        <div><p class="text-muted mb-0 small fw-bold">XE TRONG BÃI</p><h3 id="count-in-lot" class="mb-0 fw-black text-success">0/2</h3></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-info-subtle text-info rounded-circle p-3 me-3"><i class="fas fa-exchange-alt fa-2x"></i></div>
+                        <div><p class="text-muted mb-0 small fw-bold">LƯỢT RA VÀO HÔM NAY</p><h3 id="count-today" class="mb-0 fw-black text-info">0</h3></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-warning-subtle text-warning rounded-circle p-3 me-3"><i class="fas fa-users fa-2x"></i></div>
+                        <div><p class="text-muted mb-0 small fw-bold">TỔNG TÀI KHOẢN</p><h3 id="count-accounts" class="mb-0 fw-black text-warning">0</h3></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg col-md-6">
+                <div class="card border-0 shadow-sm rounded-4 p-3">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-danger-subtle text-danger rounded-circle p-3 me-3"><i class="fas fa-wallet fa-2x"></i></div>
+                        <div><p class="text-muted mb-0 small fw-bold">DOANH THU VÃNG LAI HÔM NAY</p><h3 id="count-guest-revenue" class="mb-0 fw-black text-danger">0 đ</h3></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <div class="modal fade" id="edit-plan-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="edit-plan-form">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Sửa gói đăng ký</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input id="edit-plan-id" type="hidden">
+                        <div class="mb-3">
+                            <label class="form-label">Tên gói</label>
+                            <input id="edit-plan-name" class="form-control" required>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Số tháng</label>
+                                <input id="edit-plan-months" type="number" min="1" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Giá tiền</label>
+                                <input id="edit-plan-price" type="number" min="0" class="form-control">
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label">Mô tả</label>
+                            <textarea id="edit-plan-description" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="form-check form-switch mt-3">
+                            <input id="edit-plan-active" class="form-check-input" type="checkbox">
+                            <label class="form-check-label" for="edit-plan-active">Gói đang mở</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="edit-vehicle-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="edit-vehicle-form">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Sửa xe đăng ký</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input id="edit-vehicle-id" type="hidden">
+                        <div class="mb-3">
+                            <label class="form-label">Biển số xe</label>
+                            <input id="edit-vehicle-plate" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tên chủ xe</label>
+                            <input id="edit-vehicle-owner" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Hạn gói</label>
+                            <input id="edit-vehicle-expiry" type="date" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Gói đăng ký</label>
+                            <select id="edit-vehicle-plan" class="form-select">
+                                <option value="">Không gán gói</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

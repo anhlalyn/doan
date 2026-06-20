@@ -1,0 +1,11 @@
+flask
+flask-cors
+mysql-connector-python
+ultralytics
+easyocr
+opencv-python
+python-dotenv
+numpy
+paho-mqtt
+openpyxl
+pandas

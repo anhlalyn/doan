@@ -1,0 +1,38 @@
+{% extends "dashboard_base.html" %}
+{% set active_page = 'overview' %}
+{% block title %}Tổng quan - Smart Parking BDU{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-xl-5">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="m-0 fw-bold text-danger"><i class="fas fa-square-parking me-2"></i>TRẠNG THÁI Ô ĐỖ</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="small text-muted">Đồng bộ từ AI giám sát</span>
+                    <span id="slot-summary" class="badge bg-secondary">0/0 có xe</span>
+                </div>
+                <div id="slot-grid" class="row g-2"></div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="m-0 fw-bold text-primary"><i class="fas fa-layer-group me-2"></i>CÁC GÓI ĐÃ TẠO</h6>
+            </div>
+            <div id="plan-list" class="list-group list-group-flush sidebar-panel"></div>
+        </div>
+    </div>
+
+    <div class="col-xl-7">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="m-0 fw-bold text-success"><i class="fas fa-user-shield me-2"></i>KHÁCH HÀNG GÓI THÁNG</h6>
+            </div>
+            <div id="member-list" class="list-group list-group-flush sidebar-panel"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

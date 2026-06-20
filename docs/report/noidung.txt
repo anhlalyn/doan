@@ -1,0 +1,421 @@
+# THIẾT KẾ HỆ THỐNG BÃI ĐỖ XE THÔNG MINH
+
+## 1. Giới thiệu
+
+Hệ thống bãi đỗ xe thông minh được xây dựng nhằm tự động hóa toàn bộ quá trình quản lý phương tiện từ lúc xe đi vào, đỗ xe, tìm kiếm xe cho đến khi xe rời khỏi bãi. Hệ thống sử dụng các công nghệ như AI, Computer Vision, YOLO, OpenCV, IoT, Camera giám sát và Web Dashboard để nâng cao hiệu quả vận hành, giảm nhân lực quản lý và tăng tính an toàn cho phương tiện.
+
+Mục tiêu của hệ thống là:
+
+* Tự động nhận diện biển số xe.
+* Tự động phân loại phương tiện.
+* Điều phối vị trí đỗ xe tối ưu.
+* Giám sát trạng thái từng ô đỗ.
+* Phát hiện và cảnh báo các hành vi đỗ xe sai quy định.
+* Hỗ trợ tìm kiếm phương tiện nhanh chóng.
+* Quản lý an ninh và lưu trữ dữ liệu phương tiện.
+* Cung cấp giao diện giám sát trực quan theo thời gian thực.
+
+---
+
+# 2. Kiến trúc tổng thể hệ thống
+
+Hệ thống được chia thành 4 module chính:
+
+1. Module Cổng kiểm soát tự động (Auto-Gate)
+2. Module Quản lý và giám sát ô đỗ (Slot Monitoring)
+3. Module Dashboard quản lý tập trung
+4. Module Xử lý ngoại cảnh và an ninh
+
+---
+
+# 3. Module 1: Cổng kiểm soát tự động (Auto-Gate)
+
+## 3.1 Nhận diện biển số tự động
+
+Khi xe tiến tới cổng:
+
+* Camera AI chụp hình biển số.
+* Mô hình YOLO + OpenCV nhận diện biển số xe realtime.
+* Hệ thống lưu thông tin:
+
+  * Biển số
+  * Thời gian vào
+  * Hình ảnh phương tiện
+  * Loại xe
+
+Sau khi nhận diện thành công:
+
+* Barrier tự động mở.
+* Không cần thẻ RFID.
+* Không cần nhân viên trực cổng.
+
+---
+
+## 3.2 Phân loại phương tiện
+
+Hệ thống sử dụng AI để xác định loại xe:
+
+* Xe máy
+* Ô tô 4 chỗ
+* Ô tô 7 chỗ
+* Xe 16 chỗ
+* Xe khách
+* Xe tải
+* Xe container
+
+Việc phân loại giúp:
+
+* Áp dụng biểu phí chính xác.
+* Phân bổ vị trí đỗ phù hợp.
+* Thống kê lưu lượng từng loại xe.
+
+Ví dụ:
+
+| Loại xe      | Giá gửi    |
+| ------------ | ---------- |
+| Xe 4-7 chỗ   | 10.000 VNĐ |
+| Xe 16-45 chỗ | 20.000 VNĐ |
+| Xe khách     | 30.000 VNĐ |
+| Xe tải       | 40.000 VNĐ |
+| Container    | 50.000 VNĐ |
+
+---
+
+## 3.3 Kiểm tra chỗ trống trước khi cho xe vào
+
+Ngay tại cổng vào:
+
+Hệ thống phải biết:
+
+* Tổng số ô đỗ.
+* Số ô còn trống.
+* Khu vực nào còn chỗ.
+
+Nếu bãi đã đầy:
+
+Màn hình LED hiển thị:
+
+"HIỆN TẠI BÃI XE ĐÃ ĐẦY"
+
+Barrier không mở.
+
+Nếu còn chỗ:
+
+Cho phép xe đi vào.
+
+---
+
+## 3.4 Điều hướng phương tiện
+
+Sau khi xác định còn chỗ:
+
+Hệ thống tự động cấp phát vị trí đỗ.
+
+Ví dụ:
+
+* Zone A - Slot A05
+* Zone B - Slot B12
+* Zone C - Slot C08
+
+Màn hình LED hiển thị:
+
+"Mời xe 61A-123.45 vào ô R05"
+
+Hoặc:
+
+"Rẽ phải 20m → Ô B12"
+
+Mục đích:
+
+* Giảm thời gian tìm chỗ.
+* Tránh ùn tắc.
+* Tối ưu lưu lượng xe.
+
+---
+
+# 4. Module 2: Quản lý và giám sát ô đỗ (Slot Monitoring)
+
+## 4.1 Thiết kế bãi đỗ theo khu vực
+
+Đối với bãi xe lớn:
+
+Không thể dùng một camera duy nhất.
+
+Ví dụ bãi xe 200 chỗ:
+
+Chia thành:
+
+* Zone A: 50 ô
+* Zone B: 50 ô
+* Zone C: 50 ô
+* Zone D: 50 ô
+
+Mỗi khu:
+
+* Có camera riêng.
+* Có bộ xử lý riêng.
+* Có cảm biến riêng.
+
+Việc chia Zone giúp:
+
+* Dễ quản lý.
+* Dễ mở rộng.
+* Giảm tải hệ thống.
+
+---
+
+## 4.2 Giám sát từng ô đỗ
+
+Mỗi ô đỗ được trang bị:
+
+* Camera giám sát.
+* Cảm biến siêu âm hoặc cảm biến từ.
+* ESP32 xử lý tại chỗ.
+
+Chức năng:
+
+* Phát hiện có xe hay không.
+* Xác định xe đỗ đúng vị trí.
+* Theo dõi thời gian đỗ.
+
+---
+
+## 4.3 Chấm điểm đỗ xe
+
+Đây là tính năng quan trọng nhất của hệ thống.
+
+AI kiểm tra:
+
+* Xe nằm trong vạch hay không.
+* Có đè vạch không.
+* Có chiếm hai ô không.
+
+Các trạng thái:
+
+### Đỗ đúng
+
+* Đèn xanh sáng.
+* Slot được xác nhận.
+
+### Đỗ sai
+
+Ví dụ:
+
+* Đậu lệch.
+* Đè vạch.
+* Chiếm hai ô.
+
+Hệ thống:
+
+* Đèn đỏ bật.
+* Phát loa cảnh báo.
+
+Nội dung cảnh báo:
+
+"Xe biển số 61A-123.45 đỗ chưa đúng quy định. Vui lòng điều chỉnh lại vị trí."
+
+---
+
+## 4.4 Xử lý vi phạm
+
+Nếu tài xế không chỉnh lại trong thời gian quy định:
+
+Hệ thống:
+
+* Ghi nhận vi phạm.
+* Gửi thông báo cho quản lý.
+* Áp dụng mức phạt.
+* Có thể đề xuất cẩu xe.
+
+---
+
+## 4.5 Điều phối chỗ đỗ thông minh
+
+Thông thường tài xế thích đỗ gần cửa.
+
+Điều này làm:
+
+* Một số khu quá tải.
+* Một số khu trống.
+
+Hệ thống sẽ:
+
+* Tính toán vị trí tối ưu.
+* Phân bổ đều xe trong toàn bãi.
+
+Ví dụ:
+
+Nếu tài xế được chỉ định vào R05 nhưng lại đỗ vào R04:
+
+Hệ thống phát hiện ngay.
+
+Thông báo:
+
+"Bạn đang đỗ sai vị trí được chỉ định."
+
+---
+
+# 5. Module 3: Dashboard Quản lý
+
+## 5.1 Bản đồ bãi xe thời gian thực
+
+Dashboard hiển thị:
+
+* Toàn bộ sơ đồ bãi xe.
+* Trạng thái từng slot.
+
+Màu sắc:
+
+* Xanh: Trống
+* Đỏ: Đang sử dụng
+* Vàng: Đỗ sai
+* Đen: Bảo trì
+
+Người quản lý có thể quan sát toàn bộ bãi xe trên một màn hình.
+
+---
+
+## 5.2 Thống kê tổng quan
+
+Hiển thị:
+
+* Tổng số xe hiện tại.
+* Số ô trống.
+* Tỷ lệ lấp đầy.
+* Doanh thu.
+* Số xe vi phạm.
+
+---
+
+## 5.3 Tìm kiếm phương tiện
+
+Người dùng nhập biển số.
+
+Ví dụ:
+
+61A-123.45
+
+Hệ thống trả về:
+
+* Zone B
+* Slot B12
+
+Bản đồ hiển thị:
+
+* Slot B12 nhấp nháy.
+* Đường đi tới xe được đánh dấu.
+
+Giúp người dùng tìm xe nhanh chóng.
+
+---
+
+## 5.4 Quản lý thời gian đỗ
+
+Hệ thống theo dõi:
+
+* Thời gian vào.
+* Thời gian ra.
+
+Nếu xe đỗ quá lâu:
+
+Ví dụ:
+
+* 5 ngày
+* 7 ngày
+* 30 ngày
+
+Hệ thống chuyển sang danh sách cần kiểm tra.
+
+Mục tiêu:
+
+* Phát hiện xe bị bỏ quên.
+* Phát hiện xe nghi vấn.
+* Hỗ trợ công tác an ninh.
+
+---
+
+# 6. Module 4: An ninh và xử lý ngoại cảnh
+
+## 6.1 Nhận diện tài xế
+
+Khi tài xế xuống xe:
+
+Camera ghi nhận:
+
+* Khuôn mặt.
+* Hình ảnh tổng thể.
+
+Khi xe ra cổng:
+
+Hệ thống đối chiếu:
+
+* Biển số xe.
+* Khuôn mặt người điều khiển.
+
+Mục đích:
+
+* Chống trộm xe.
+* Tăng độ an toàn.
+
+---
+
+## 6.2 Hoạt động ban đêm
+
+Hệ thống trang bị:
+
+* Camera hồng ngoại.
+* Đèn LED hỗ trợ.
+* Camera Starlight.
+
+Đảm bảo nhận diện chính xác vào ban đêm.
+
+---
+
+## 6.3 Hoạt động khi thời tiết xấu
+
+Hệ thống cần đảm bảo hoạt động trong:
+
+* Mưa lớn
+* Sương mù
+* Nắng gắt
+* Bão
+
+Giải pháp:
+
+* Camera chuẩn IP66/IP67.
+* Mái che camera.
+* Thuật toán tăng cường ảnh.
+* Hệ thống chiếu sáng bổ sung.
+
+---
+
+# 7. Công nghệ sử dụng
+
+## Phần mềm
+
+* Python
+* OpenCV
+* YOLO
+* Flask/Django
+* ReactJS
+* PostgreSQL/MySQL
+* MQTT
+
+## Phần cứng
+
+* Camera AI
+* ESP32
+* Barrier tự động
+* Màn hình LED
+* Đèn LED báo trạng thái
+* Loa cảnh báo
+* Cảm biến siêu âm
+* Cảm biến từ
+
+---
+
+# 8. Kết luận
+
+Hệ thống bãi đỗ xe thông minh không chỉ quản lý số lượng xe ra vào mà còn phải có khả năng nhận diện, điều hướng, giám sát, cảnh báo và xử lý các tình huống bất thường trong thời gian thực. Điểm nổi bật của hệ thống là khả năng tự động phân bổ vị trí đỗ, phát hiện đỗ sai quy định, hỗ trợ tìm kiếm xe, giám sát an ninh và quản lý toàn bộ bãi xe thông qua một Dashboard trực quan.
+
+Hệ thống hướng tới mô hình bãi đỗ xe hoàn toàn tự động, giảm nhân lực vận hành, tăng hiệu quả khai thác và nâng cao trải nghiệm người dùng.

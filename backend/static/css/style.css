@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f8f9fa;
+}
+
+.bg-primary { background-color: #0d6efd !important; }
+
+.card { transition: transform 0.2s; }
+
+.table thead th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+}
+
+.table-responsive {
+    border-radius: 1rem;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.member-item {
+    padding: 1.25rem;
+    border-left: 4px solid transparent;
+}
+
+.member-item:hover {
+    background-color: #f8f9fa;
+    border-left-color: #198754;
+}
+
+.badge-custom {
+    padding: 0.5em 1em;
+    font-weight: 600;
+}
+
+/* Hieu ung anh khi hover vao nhat ky */
+.img-preview {
+    width: 60px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.img-preview:hover {
+    transform: scale(3);
+    z-index: 1000;
+}

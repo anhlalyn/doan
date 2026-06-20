@@ -1,0 +1,121 @@
+{% extends "dashboard_base.html" %}
+{% set active_page = 'settings' %}
+{% block title %}Cấu hình - Smart Parking BDU{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-xl-6">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="m-0 fw-bold text-danger"><i class="fas fa-money-bill-wave me-2"></i>CHỈNH GIÁ VÃNG LAI</h6>
+            </div>
+            <div class="card-body">
+                <form id="guest-fee-form" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Miễn phí trong</label>
+                        <div class="input-group">
+                            <input id="fee-grace-minutes" type="number" min="0" class="form-control" placeholder="15" required>
+                            <span class="input-group-text">phút</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label">Giờ đầu</label>
+                        <div class="input-group">
+                            <input id="fee-first-hour" type="number" min="0" class="form-control" placeholder="5000" required>
+                            <span class="input-group-text">đ</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label">Mỗi giờ tiếp theo</label>
+                        <div class="input-group">
+                            <input id="fee-next-hour" type="number" min="0" class="form-control" placeholder="3000" required>
+                            <span class="input-group-text">đ</span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div id="guest-fee-preview" class="small text-muted">Đang tải bảng giá...</div>
+                    </div>
+                    <div class="col-12 mobile-sticky-actions">
+                        <button class="btn btn-danger w-100" type="submit">Lưu bảng giá</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h6 class="m-0 fw-bold text-primary"><i class="fas fa-video me-2"></i>CẤU HÌNH CAMERA</h6>
+            </div>
+            <div class="card-body">
+                <form id="camera-settings-form" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Camera AI nhận diện</label>
+                        <input id="camera-detection" class="form-control" placeholder="0 hoặc http://ip:port/video" required>
+                        <div class="form-text">Dùng số 0, 1 cho webcam hoặc link stream IP camera.</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Camera giám sát ô đỗ</label>
+                        <input id="camera-monitor" class="form-control" placeholder="http://172.20.10.5:8080/video" required>
+                    </div>
+                    <div class="col-12 mobile-sticky-actions">
+                        <button class="btn btn-primary w-100" type="submit">Lưu cấu hình camera</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center gap-3">
+                <h6 class="m-0 fw-bold text-success"><i class="fas fa-id-card me-2"></i>THẺ RFID ĐƯỢC PHÉP</h6>
+                <span id="rfid-card-summary" class="badge bg-secondary">0 thẻ</span>
+            </div>
+            <div class="card-body">
+                <form id="rfid-card-form" class="row g-3 mb-4">
+                    <input id="rfid-card-id" type="hidden">
+                    <input id="rfid-card-tag" type="hidden">
+                    <div class="col-lg-4 d-none">
+                        <label class="form-label">Mã thẻ RFID</label>
+                        <input class="form-control text-uppercase" placeholder="VD: A1B2C3D4">
+                    </div>
+                    <div class="col-lg-5">
+                        <label class="form-label">Tên chủ thẻ</label>
+                        <input id="rfid-card-owner" class="form-control" placeholder="Khách vãng lai / nhân viên">
+                    </div>
+                    <div class="col-lg-3 d-flex align-items-end">
+                        <div class="form-check form-switch mb-2">
+                            <input id="rfid-card-active" class="form-check-input" type="checkbox" checked>
+                            <label class="form-check-label" for="rfid-card-active">Đang dùng</label>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 d-flex align-items-end gap-2">
+                        <button id="rfid-card-submit" class="btn btn-success flex-fill" type="submit">Lưu</button>
+                        <button id="rfid-card-cancel" class="btn btn-light d-none" type="button">Hủy</button>
+                    </div>
+                </form>
+                <div id="rfid-enroll-status" class="alert alert-info d-none mb-4"></div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Mã thẻ</th>
+                                <th>Chủ thẻ</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày tạo</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rfid-card-body">
+                            <tr><td colspan="5" class="text-center text-muted">Đang tải danh sách thẻ...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
